@@ -1,0 +1,26 @@
+name: Vizyondaki filmler
+
+on:
+  schedule:
+    - cron: "0 9 * * 5"   # Cuma 12:00 Türkiye saati (UTC 09:00)
+  workflow_dispatch:
+    inputs:
+      test:
+        description: "Test modu (cuma kontrolünü atla)"
+        type: boolean
+        default: false
+
+jobs:
+  gonder:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci
+      - run: node bot.js
+        env:
+          ASENA_BOT_TOKEN: ${{ secrets.ASENA_BOT_TOKEN }}
+          ASENA_KANAL_ID: ${{ secrets.ASENA_KANAL_ID }}
+          TEST: ${{ inputs.test && '1' || '' }}

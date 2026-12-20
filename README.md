@@ -1,1 +1,0 @@
-# asena-sinema-bot
