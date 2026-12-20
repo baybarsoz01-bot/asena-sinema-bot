@@ -41,41 +41,34 @@ async function filmleriGetir() {
   return filmler;
 }
 
-// Her mesaj en fazla 25 film içerir (5 satır x 5 düğme)
-function mesajlariOlustur(filmler) {
-  const gruplar = [];
-  for (let i = 0; i < filmler.length; i += 25) {
-    gruplar.push(filmler.slice(i, i + 25));
-  }
+// Tek mesaj: tüm filmler embed içinde, altında tek bir bağlantı düğmesi
+function mesajOlustur(filmler) {
+  const description = filmler
+    .map((f) => `• **${f.ad}**${f.fiyat ? ` — ${f.fiyat}'den` : ""}`)
+    .join("\n")
+    .slice(0, 4096);
 
-  return gruplar.map((grup, i) => {
-    const description = grup
-      .map((f) => `• **${f.ad}**${f.fiyat ? ` — ${f.fiyat}'den` : ""}`)
-      .join("\n");
-
-    const components = [];
-    for (let s = 0; s < grup.length; s += 5) {
-      components.push({
+  return {
+    embed: {
+      title: "🎬 Bu hafta vizyondaki filmler",
+      description,
+      footer: "Kaynak: biletinial.com",
+      color: "mavi",
+    },
+    components: [
+      {
         type: "row",
-        items: grup.slice(s, s + 5).map((f) => ({
-          type: "button",
-          style: "baglanti",
-          label: f.ad.slice(0, 80),
-          url: f.url,
-        })),
-      });
-    }
-
-    return {
-      embed: {
-        title: i === 0 ? "🎬 Bu hafta vizyondaki filmler" : "🎬 Vizyondaki filmler (devamı)",
-        description,
-        footer: "Kaynak: biletinial.com",
-        color: "mavi",
+        items: [
+          {
+            type: "button",
+            style: "baglanti",
+            label: "Seansları gör",
+            url: SINEMA_URL,
+          },
+        ],
       },
-      components,
-    };
-  });
+    ],
+  };
 }
 
 async function okuKayit() {
@@ -105,12 +98,11 @@ async function gonderimKontrol() {
     return;
   }
 
-  for (const mesaj of mesajlariOlustur(filmler)) {
-    await asena(`/channels/${KANAL_ID}/messages`, "POST", mesaj);
-  }
+  await asena(`/channels/${KANAL_ID}/messages`, "POST", mesajOlustur(filmler));
 
   await fs.writeFile(KAYIT, JSON.stringify({ son: hafta }));
   console.log(`${hafta} haftası için ${filmler.length} film gönderildi.`);
 }
 
-await gonderimKontrol();
+gonderimKontrol().catch(console.error);
+setInterval(() => gonderimKontrol().catch(console.error), 60 * 60 * 1000);
