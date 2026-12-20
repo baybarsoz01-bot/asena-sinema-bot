@@ -104,5 +104,4 @@ async function gonderimKontrol() {
   console.log(`${hafta} haftası için ${filmler.length} film gönderildi.`);
 }
 
-gonderimKontrol().catch(console.error);
-setInterval(() => gonderimKontrol().catch(console.error), 60 * 60 * 1000);
+await gonderimKontrol();
